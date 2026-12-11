@@ -3,112 +3,231 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Create Account</title>
+<title>Create Account | DnyanAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="signup.css">
+<link rel="stylesheet" href="/app-popups.css">
+<script src="/app-popups.js" defer></script>
 </head>
 <body>
-<div class="signup-page">
-<main class="signup-container">
+<main class="signup-page">
+  <section class="signup-container" aria-labelledby="signupTitle">
     <header class="signup-header">
-        <div class="signup-logo">
-            <img src="images/logo.jpeg" alt="DnyanAi logo">
-        </div>
-        <h1>Create Account</h1>
-        <p>Create your account to access the billing system.</p>
+      <div class="signup-logo">
+        <img src="/images/dnyai-logo.jpeg" alt="DnyanAI logo">
+      </div>
+      <h1 id="signupTitle">Create Account</h1>
+      <p>Create your account and select the agents you want to access.</p>
     </header>
 
     <form id="signupForm">
-        <div class="signup-fields">
-            <div class="signup-input-group">
-                <label for="fullName">Full Name</label>
-                <input id="fullName" name="fullName" type="text" placeholder="Enter your name" autocomplete="name" required>
-            </div>
-            <div class="signup-input-group">
-                <label for="username">UserName</label>
-                <input id="username" name="username" type="text" placeholder="Enter your username" autocomplete="username" required>
-            </div>
-            <div class="signup-input-group">
-                <label for="email">Email</label>
-                <input id="email" name="email" type="email" placeholder="Enter your email" autocomplete="email" required>
-            </div>
-            <div class="signup-input-group">
-                <label for="mobileNumber">Mobile Number</label>
-                <input id="mobileNumber" name="mobileNumber" type="tel" placeholder="Enter your mobile number" autocomplete="tel" required>
-            </div>
-            <div class="signup-input-group">
-                <label for="password">Password</label>
-                <input id="password" name="password" type="password" placeholder="Enter password" autocomplete="new-password" required>
-            </div>
-        </div>
+      <div class="signup-input-group">
+        <label for="fullName">Full Name</label>
+        <input id="fullName" name="fullName" type="text" placeholder="Enter your name" autocomplete="name" required>
+      </div>
 
-        <div class="signup-error" id="signupError" role="alert" hidden></div>
-        <button class="signup-btn" id="signupButton" type="submit">Create Account</button>
+      <div class="signup-input-group">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" placeholder="Enter your username" autocomplete="username" required>
+      </div>
+
+      <div class="signup-input-group">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" placeholder="Enter your email" autocomplete="email" required>
+      </div>
+
+      <div class="signup-input-group">
+        <label for="mobileNumber">Mobile Number</label>
+        <input id="mobileNumber" name="mobileNumber" type="tel" placeholder="Enter your mobile number" autocomplete="tel" required>
+      </div>
+
+      <div class="signup-input-group">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" placeholder="Enter password" autocomplete="new-password" required>
+      </div>
+
+      <div class="agents-header">
+        <div>
+          <h2>Select Agents</h2>
+          <p>Choose the agents this account can access.</p>
+        </div>
+        <button id="selectAllAgents" class="select-all-btn" type="button">Select All</button>
+      </div>
+
+      <div class="signup-agents-grid">
+        <label class="signup-agent-card">
+          <span class="agent-checkbox"><input type="checkbox" name="allowedAgents" value="teacheragent"></span>
+          <span class="signup-agent-image"><img src="/images/teacher-agent.jfif" alt=""></span>
+          <span class="signup-agent-content">
+            <span class="signup-agent-category">Teacher Agent</span>
+            <span class="signup-agent-title">Empower Teaching with Teacher Agent</span>
+            <span class="signup-agent-description">AI support for lesson planning, question papers, assignment evaluation, classroom management, and personalized teaching.</span>
+          </span>
+        </label>
+
+        <label class="signup-agent-card">
+          <span class="agent-checkbox"><input type="checkbox" name="allowedAgents" value="agriculture"></span>
+          <span class="signup-agent-image"><img src="/images/agri-agent.jfif" alt=""></span>
+          <span class="signup-agent-content">
+            <span class="signup-agent-category">Agriculture Agent</span>
+            <span class="signup-agent-title">Optimize Fields with Agriculture Agent</span>
+            <span class="signup-agent-description">Smart farming support for crop monitoring, disease detection, irrigation optimization, and yield prediction.</span>
+          </span>
+        </label>
+
+        <label class="signup-agent-card">
+          <span class="agent-checkbox"><input type="checkbox" name="allowedAgents" value="counsellor"></span>
+          <span class="signup-agent-image"><img src="/images/counsellor-agent.jfif" alt=""></span>
+          <span class="signup-agent-content">
+            <span class="signup-agent-category">Counsellor Agent</span>
+            <span class="signup-agent-title">Autonomous AI Counsellor</span>
+            <span class="signup-agent-description">Personalized guidance, recommendations, and intelligent answers based on user requirements.</span>
+          </span>
+        </label>
+
+        <label class="signup-agent-card">
+          <span class="agent-checkbox"><input type="checkbox" name="allowedAgents" value="ai-accelerator"></span>
+          <span class="signup-agent-image"><img src="/images/rag-workflow.jfif" alt=""></span>
+          <span class="signup-agent-content">
+            <span class="signup-agent-category">Agentic RAG Workflow Builder</span>
+            <span class="signup-agent-title">Custom Agentic RAG Workflow Builder</span>
+            <span class="signup-agent-description">Create intelligent workflows with document retrieval, AI agents, and LLM-powered responses.</span>
+          </span>
+        </label>
+
+        <label class="signup-agent-card">
+          <span class="agent-checkbox"><input type="checkbox" name="allowedAgents" value="smart-document"></span>
+          <span class="signup-agent-image"><img src="/images/smart-document.jfif" alt=""></span>
+          <span class="signup-agent-content">
+            <span class="signup-agent-category">Smart Document Engine</span>
+            <span class="signup-agent-title">Manage Documents with Smart Document Engine</span>
+            <span class="signup-agent-description">Upload, process, search, and interact with information from documents using AI.</span>
+          </span>
+        </label>
+
+        <label class="signup-agent-card">
+          <span class="agent-checkbox"><input type="checkbox" name="allowedAgents" value="bankingagent"></span>
+          <span class="signup-agent-image"><img src="/images/bank-agent.jfif" alt=""></span>
+          <span class="signup-agent-content">
+            <span class="signup-agent-category">Intelligent Billing Application</span>
+            <span class="signup-agent-title">Automate Intelligent Billing</span>
+            <span class="signup-agent-description">Automate billing operations and get AI-powered assistance for billing information.</span>
+          </span>
+        </label>
+
+        <label class="signup-agent-card">
+          <span class="agent-checkbox"><input type="checkbox" name="allowedAgents" value="capcounsellor"></span>
+          <span class="signup-agent-image"><img src="/images/cap-counsellor.jfif" alt=""></span>
+          <span class="signup-agent-content">
+            <span class="signup-agent-category">CAP Round Counsellor</span>
+            <span class="signup-agent-title">Get Admission Guidance with CAP Round Counsellor</span>
+            <span class="signup-agent-description">CAP admission guidance, cutoff analysis, college preferences, and personalized recommendations.</span>
+          </span>
+        </label>
+      </div>
+
+      <p id="selectedInfo" class="selected-info" aria-live="polite">0 of 7 selected</p>
+      <p id="formMessage" class="form-message" role="status" aria-live="polite" hidden></p>
+      <button id="signupButton" class="signup-btn" type="submit">Create Account</button>
     </form>
 
-    <div class="already-account">
-        Already have an account?
-        <button type="button" onclick="window.location.href='/login.html'">Login</button>
-    </div>
+    <p class="already-account">Already have an account? <a href="login.html">Login</a></p>
+  </section>
 </main>
-</div>
 
 <script>
-const signupError = document.getElementById("signupError");
+const signupForm = document.getElementById("signupForm");
+const agentCheckboxes = Array.from(document.querySelectorAll('input[name="allowedAgents"]'));
+const selectAllButton = document.getElementById("selectAllAgents");
+const selectedInfo = document.getElementById("selectedInfo");
+const formMessage = document.getElementById("formMessage");
 const signupButton = document.getElementById("signupButton");
 
-document.querySelectorAll("#signupForm input").forEach((input) => {
-    input.addEventListener("input", () => {
-        signupError.hidden = true;
-    });
+function updateAgentSelection() {
+  const selectedCount = agentCheckboxes.filter((checkbox) => checkbox.checked).length;
+  selectedInfo.textContent = `${selectedCount} of ${agentCheckboxes.length} selected`;
+  selectAllButton.textContent = selectedCount === agentCheckboxes.length ? "Unselect All" : "Select All";
+
+  agentCheckboxes.forEach((checkbox) => {
+    checkbox.closest(".signup-agent-card").classList.toggle("selected", checkbox.checked);
+  });
+}
+
+agentCheckboxes.forEach((checkbox) => checkbox.addEventListener("change", updateAgentSelection));
+
+selectAllButton.addEventListener("click", () => {
+  const selectAll = agentCheckboxes.some((checkbox) => !checkbox.checked);
+  agentCheckboxes.forEach((checkbox) => {
+    checkbox.checked = selectAll;
+  });
+  updateAgentSelection();
 });
 
-document.getElementById("signupForm").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    signupError.hidden = true;
+signupForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  formMessage.hidden = true;
+  formMessage.className = "form-message";
 
-    const formData = new FormData(event.currentTarget);
-    const userData = {
-        fullName: formData.get("fullName").trim(),
-        username: formData.get("username").trim(),
-        email: formData.get("email").trim(),
-        mobileNumber: formData.get("mobileNumber").trim(),
-        password: formData.get("password"),
-        allowedAgents: ["bankingagent"]
-    };
+  const allowedAgents = agentCheckboxes
+    .filter((checkbox) => checkbox.checked)
+    .map((checkbox) => checkbox.value);
 
-    signupButton.disabled = true;
-    signupButton.textContent = "Creating Account...";
+  if (allowedAgents.length === 0) {
+    formMessage.textContent = "Please select at least one agent.";
+    formMessage.classList.add("signup-error");
+    formMessage.hidden = false;
+    return;
+  }
 
-    try {
-        const response = await fetch("/api/auth/dnyanaisignup", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(userData)
-        });
-        const responseText = await response.text();
+  const userData = {
+    fullName: document.getElementById("fullName").value.trim(),
+    username: document.getElementById("username").value.trim(),
+    email: document.getElementById("email").value.trim(),
+    mobileNumber: document.getElementById("mobileNumber").value.trim(),
+    password: document.getElementById("password").value,
+    allowedAgents
+  };
 
-        if (!response.ok) {
-            let message = responseText || "Signup failed.";
-            try {
-                const errorData = JSON.parse(responseText);
-                message = errorData.message || message;
-            } catch (error) {
-                if (!(error instanceof SyntaxError)) {
-                    throw error;
-                }
-            }
-            throw new Error(message);
-        }
+  let accountCreated = false;
+  signupButton.disabled = true;
+  signupButton.textContent = "Creating Account...";
 
-        alert("Account created successfully!");
-        window.location.href = "/login.html";
-    } catch (error) {
-        signupError.textContent = error.message || "Could not create your account. Please try again.";
-        signupError.hidden = false;
-    } finally {
-        signupButton.disabled = false;
-        signupButton.textContent = "Create Account";
+  try {
+    const response = await fetch("/api/auth/dnyanaisignup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(userData)
+    });
+    const responseText = await response.text();
+
+    if (!response.ok) {
+      formMessage.textContent = responseText || "Signup failed. Please try again.";
+      formMessage.classList.add("signup-error");
+      formMessage.hidden = false;
+      return;
     }
+
+    accountCreated = true;
+    signupButton.textContent = "Account Created";
+    formMessage.textContent = "Account created successfully. Redirecting to login...";
+    formMessage.classList.add("signup-success");
+    formMessage.hidden = false;
+    window.setTimeout(() => {
+      window.location.href = "login.html";
+    }, 1200);
+  } catch (error) {
+    console.error("Signup request failed:", error);
+    formMessage.textContent = "Could not connect to the server. Please try again later.";
+    formMessage.classList.add("signup-error");
+    formMessage.hidden = false;
+  } finally {
+    if (!accountCreated) {
+      signupButton.disabled = false;
+      signupButton.textContent = "Create Account";
+    }
+  }
 });
 </script>
 </body>

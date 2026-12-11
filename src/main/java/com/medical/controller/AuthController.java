@@ -137,9 +137,9 @@ public class AuthController {
                 String.join(",", request.getAllowedAgents())
         );
 
-        User savedUser = userRepository.save(user);
+        userRepository.save(user);
 
-        return ResponseEntity.ok(savedUser);
+        return ResponseEntity.ok("SIGNUP_SUCCESS");
     }
    
 }

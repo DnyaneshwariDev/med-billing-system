@@ -373,6 +373,25 @@ box-shadow:0 2px 10px rgba(0,0,0,.2);
 .bill-row-action--remove:hover{
     background:#bb2d3b;
 }
+.bill-row-action--icon{
+    width:30px;
+    height:30px;
+    background:#2196f3;
+}
+
+.bill-row-action--icon svg{
+    width:16px;
+    height:16px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:2;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+}
+
+.bill-row-action--icon:hover{
+    background:#0f4c81;
+}
 .medicine-info{
     padding:5px;
     margin-top:5px;
@@ -457,20 +476,21 @@ text-align:center;
 /* ===== TOTAL BOX ===== */
 
 .total-box{
-
     display:flex;
-    justify-content:flex-end;
+    flex-direction:column;
+    justify-content:center;
+    align-items:stretch;
+    gap:10px;
+    background:transparent;
+    padding:12px 0;
+    margin-top:8px;
+}
+.total-summary-row{
+    display:flex;
+    justify-content:center;
     align-items:center;
     gap:20px;
-
-    background:transparent;
-
-    padding:12px 0;
-
-    margin-top:8px;
-
-    flex-wrap:wrap;
-
+    flex-wrap:nowrap;
 }
 
 .total-box span{
@@ -759,10 +779,69 @@ border:1px dashed black;
 .action-buttons[hidden]{
     display:none !important;
 }
-.total-primary{
+.invoice-details-header{
     display:flex;
     align-items:center;
+    justify-content:space-between;
     gap:12px;
+    margin-bottom:8px;
+}
+.invoice-details-header h3{
+    margin:0;
+}
+.invoice-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+.invoice-actions[hidden]{
+    display:none !important;
+}
+.invoice-actions .bill-row-action{
+    width:34px;
+    height:34px;
+    margin:0;
+}
+.total-primary{
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    width:auto;
+    flex:0 0 auto;
+    flex-wrap:wrap;
+}
+.generate-bill-row{
+    display:flex;
+    justify-content:center;
+    width:100%;
+}
+.generate-bill-row[hidden]{
+    display:none !important;
+}
+
+.generate-bill-button{
+    min-width:190px;
+    padding:12px 24px;
+    border:0;
+    border-radius:8px;
+    background:linear-gradient(135deg,#0f4c81,#2196f3);
+    color:#fff;
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+    transition:transform .2s ease, box-shadow .2s ease;
+}
+
+.generate-bill-button:hover{
+    transform:translateY(-2px);
+    box-shadow:0 5px 12px rgba(0,0,0,.2);
+    background:linear-gradient(135deg,#0b3c68,#167bd0);
+}
+
+.generate-bill-button[hidden]{
+    display:none !important;
 }
 
 .total-primary > span,
@@ -962,8 +1041,47 @@ border:1px dashed black;
     }
 
     .total-box{
-        justify-content:flex-start;
-        padding:14px;
+        align-items:stretch;
+        gap:8px;
+        padding:10px 0;
+    }
+
+    .total-summary-row{
+        justify-content:center;
+        gap:5px;
+    }
+
+    .total-summary-row .total-primary{
+        flex-wrap:nowrap;
+        gap:4px;
+    }
+
+    .total-primary > span,
+    .total-primary > span span,
+    .total-summary-row > span{
+        font-size:12px;
+        white-space:nowrap;
+    }
+
+    .generate-bill-button{
+        min-width:102px;
+        padding:8px 10px;
+        font-size:12px;
+        white-space:nowrap;
+    }
+
+    .total-box select{
+        width:54px;
+        height:30px;
+        padding:3px;
+        font-size:12px;
+    }
+
+    .total-box input{
+        width:52px;
+        height:30px;
+        padding:3px 4px;
+        font-size:12px;
     }
 }
 
@@ -998,8 +1116,13 @@ border:1px dashed black;
         width:100%;
     }
 
-    .total-box,
-    .total-primary{
+    .total-box{
+        align-items:stretch;
+        flex-direction:column;
+        gap:12px;
+    }
+
+    .total-summary-row{
         align-items:flex-start;
         flex-direction:column;
         gap:12px;
@@ -1024,7 +1147,14 @@ border:1px dashed black;
 <main class="billing-main">
 <div class="card">
 
-<h3>Invoice Details</h3>
+<div class="invoice-details-header">
+    <h3>Invoice Details</h3>
+    <div id="invoiceActions" class="invoice-actions" hidden>
+        <button type="button" class="bill-row-action bill-row-action--icon" aria-label="Print bill" title="Print bill" onclick="printtBill()">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5h-2M6 14h12v7H6z"></path><path d="M18 12h.01"></path></svg>
+        </button>
+    </div>
+</div>
 
 <div class="invoice-row">
 
@@ -1136,20 +1266,7 @@ placeholder="Doctor Name">
 
 <div class="total-box">
 
-<div id="billingActions" class="action-buttons" aria-label="Billing actions" hidden>
-    <button class="btn action-button--view" onclick="generateBill()">
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-        View
-    </button>
-    <button class="btn action-button--sale" onclick="makeSale()">
-        Make Sale
-    </button>
-    <button id="printBtn" class="btn action-button--print" onclick="printtBill()">
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"></path><path d="M18 12h.01"></path></svg>
-        Print
-    </button>
-</div>
-
+<div class="total-summary-row">
 <div class="total-primary">
 <span>
 Total Amount :
@@ -1188,6 +1305,13 @@ Net Amount: ₹ <input type="number"
 id="netTotal"
 value="0" readonly>
 </span>
+</div>
+
+<div id="generateBillRow" class="generate-bill-row" hidden>
+    <button id="generateBillButton" class="generate-bill-button" type="button" onclick="makeSale()" hidden>
+        Generate Bill
+    </button>
+</div>
 
 </div>
 </main>
@@ -1646,7 +1770,7 @@ billItems.forEach((item,index)=>{
 });
 
 updateBillSubtotal();
-document.getElementById("billingActions").hidden = !billItems.some(isBillItemReady);
+	updateInvoiceActions();
 
 const billTable = document.getElementById("billTable");
 const tableContainer = billTable.closest(".table-container");
@@ -1668,6 +1792,13 @@ function isBillItemReady(item){
 		&& item.unitPrice !== ""
 		&& Number.isFinite(Number(item.unitPrice))
 		&& Number(item.unitPrice) >= 0;
+}
+
+function updateInvoiceActions(){
+	const hasReadyItems = billItems.some(isBillItemReady);
+	document.getElementById("invoiceActions").hidden = !hasReadyItems;
+	document.getElementById("generateBillRow").hidden = !hasReadyItems;
+	document.getElementById("generateBillButton").hidden = !hasReadyItems;
 }
 
 function openRowMedicineSuggestions(editor, dropdown, searchText){
@@ -2122,7 +2253,7 @@ function calculateRow(element){
 	const rate = Number(item.unitPrice) || 0;
 	item.amount = quantity * rate;
 	row.querySelector(".bill-line-amount").textContent = item.amount.toFixed(2);
-	document.getElementById("billingActions").hidden = !billItems.some(isBillItemReady);
+	updateInvoiceActions();
 	calculateBillTotal();
 }
 /* ENTER = NEXT FIELD */
@@ -2204,8 +2335,8 @@ const controls = [
    "billType",
    "doctorName",
    "discount",
+   "generateBillButton",
    "paidAmount",
-   "printBtn"
 ];
 
 function focusField(id){
@@ -2524,27 +2655,13 @@ document.getElementById("paidAmount").addEventListener("keydown",function(e){
    e.preventDefault();
 
    if(billItems.some(isBillItemReady)){
-       focusField("printBtn");
+       focusField("generateBillButton");
    }else{
        focusBillMedicine();
    }
 
 });
 
-
-/*-----------------------
-Print
------------------------*/
-
-document.getElementById("printBtn").addEventListener("keydown",function(e){
-
-   if(e.key!=="Enter") return;
-
-   e.preventDefault();
-
-   printtBill();
-
-});
 
 document.addEventListener("keydown", function(event){
 	const tableContainer = document.querySelector(".table-container");
