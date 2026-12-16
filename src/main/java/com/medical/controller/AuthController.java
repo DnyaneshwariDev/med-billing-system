@@ -1,7 +1,5 @@
 package com.medical.controller;
 
-import java.util.Optional;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,20 +27,7 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
 
-        Optional<User> userOptional =
-                userRepository.findByUsername(request.getUsername());
-
-        // Username check
-        if (userOptional.isEmpty()) {
-            return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .body("Invalid credentials");
-        }
-
-        User user = userOptional.get();
-
-        // Password check
-        if (!user.getPassword().equals(request.getPassword())) {
+        if (!authService.login(request.getUsername(), request.getPassword())) {
             return ResponseEntity
                     .status(HttpStatus.UNAUTHORIZED)
                     .body("Invalid credentials");
@@ -130,7 +115,7 @@ public class AuthController {
         user.setUsername(request.getUsername());
         user.setEmail(request.getEmail());
         user.setMobileNumber(request.getMobileNumber());
-        user.setPassword(request.getPassword());
+        user.setPassword(authService.encodePassword(request.getPassword()));
 
         // Save selected agents as comma-separated string
         user.setAllowedAgents(

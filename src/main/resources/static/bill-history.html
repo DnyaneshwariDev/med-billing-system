@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <html>
 <head>
+<link rel="stylesheet" href="/keyboard-accessibility.css?v=1">
+<script src="/keyboard-accessibility.js?v=1" defer></script>
 <link rel="stylesheet" href="/table-scroll.css">
 <link rel="stylesheet" href="/common-loader.css?v=3">
 <script src="/table-scroll.js" defer></script>
+<link rel="stylesheet" href="/page-controls.css?v=8">
 <script src="/page-close.js" defer></script>
 <meta charset="UTF-8">
 <title>Bill History</title>
@@ -420,15 +423,14 @@ data.items.forEach(item=>{
 	win.document.write(`
 			<html>
 			<head>
+			<link rel="stylesheet" href="/page-controls.css?v=8">
 			<title>Medical Bill</title>
 			</head>
 
 			<body>
 
 			<div style="text-align:right;margin-bottom:15px;">
-			    <button onclick="window.close()"
-			        style="background:#dc3545;color:white;border:none;
-			               padding:8px 18px;border-radius:5px;cursor:pointer;">
+			    <button class="close-btn" onclick="window.close()">
 			        ✖ Close
 			    </button>
 			</div>

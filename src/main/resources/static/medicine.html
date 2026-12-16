@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html>
 <head>
+<link rel="stylesheet" href="/keyboard-accessibility.css?v=1">
+<script src="/keyboard-accessibility.js?v=1" defer></script>
+<link rel="stylesheet" href="/page-controls.css?v=8">
 <link rel="stylesheet" href="/table-scroll.css">
 <script src="/table-scroll.js" defer></script>
 <meta charset="UTF-8">
@@ -284,6 +287,13 @@ th{
 
     margin-top:15px;
 
+}
+
+.medicine-list-hint{
+    padding:4px 10px;
+    font-size:11px;
+    color:#888;
+    border-top:1px solid #e5e7eb;
 }
 
 .resultTable{
@@ -570,7 +580,7 @@ onclick="saveMedicine()">
             type="text"
             id="searchMedicine"
             placeholder="Search Medicine by Name..."
-            onkeyup="searchMedicine()"
+            oninput="searchMedicine()"
             style="width:320px;height:40px;padding:8px;">
 
     </div>
@@ -609,33 +619,67 @@ onclick="saveMedicine()">
 </tbody>
 </table>
 </div>
+<div id="medicineListHint" class="medicine-list-hint" hidden></div>
 </div>
 <script>
+const MEDICINE_PAGE_SIZE = 20;
+const medicineListState = {
+    abortController: null,
+    debounceTimer: null,
+    page: 0,
+    totalPages: 0,
+    loadedCount: 0,
+    query: "",
+    requestId: 0,
+    loading: false
+};
+const medicineTableBody = document.getElementById("medicineTable");
+const medicineListHint = document.getElementById("medicineListHint");
+
+medicineTableBody.addEventListener("click", function(event){
+    if(event.target.closest(".medicine-load-more-row") &&
+       !medicineListState.loading){
+        loadMedicines(medicineListState.page + 1);
+    }
+});
+
 loadMedicines();
 
-function loadMedicines(){
-	
-	
-fetch("/api/medicines")
+function showMedicineListMessage(message){
+    medicineTableBody.replaceChildren();
+    medicineListState.loadedCount = 0;
+    medicineListHint.hidden = true;
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 16;
+    cell.className = "medicine-status-message";
+    cell.textContent = message;
+    row.appendChild(cell);
+    medicineTableBody.appendChild(row);
+}
 
-.then(res=>res.json())
+function renderMedicineRows(medicines, query, append){
+    const loadMoreRow = medicineTableBody.querySelector(".medicine-load-more-row");
+    if(loadMoreRow){
+        loadMoreRow.remove();
+    }
 
-.then(data=>{
+    if(!append && query && medicines.length === 0){
+        showMedicineListMessage(`No medicines found for "${query}"`);
+        return;
+    }
 
-let rows="";
+    if(!append){
+        medicineTableBody.replaceChildren();
+    }
 
-data.forEach(m=>{
-	 
-rows += `
-
+    let rows = "";
+    medicines.forEach(m=>{
+        rows += `
 <tr>
-
 <td>${m.id}</td>
-
 <td>${m.medicineName}</td>
-
 <td>${m.companyName}</td>
-
 <td>${m.batchNo}</td>
 <td>${m.unit}</td>
 <td>${m.mrp}</td>
@@ -646,32 +690,120 @@ rows += `
 <td>${m.quantity}</td>
 <td>${m.expiryDate}</td>
 <td>${m.marginPercent || 0}</td>
-<td>${m.contents || ''}</td>
-<td>${m.symptoms || ''}</td>
-
-
+<td>${m.contents || ""}</td>
+<td>${m.symptoms || ""}</td>
 <td>
-<button onclick="editMedicine(${m.id})">
-Edit
-</button>
-
-<button onclick="deleteMedicine(${m.id})">
-Delete
-</button>
-
+<button onclick="editMedicine(${m.id})">Edit</button>
+<button onclick="deleteMedicine(${m.id})">Delete</button>
 </td>
+</tr>`;
+    });
 
-</tr>
+    if(append){
+        medicineTableBody.insertAdjacentHTML("beforeend", rows);
+    }else{
+        medicineTableBody.innerHTML = rows;
+    }
+}
 
-`;
+function renderMedicineLoadMore(){
+    medicineListHint.textContent = "Showing 20 per page";
+    medicineListHint.hidden = medicineListState.loadedCount === 0;
+    if(medicineListState.page + 1 >= medicineListState.totalPages){
+        return;
+    }
 
-});
+    const row = document.createElement("tr");
+    row.className = "medicine-load-more-row";
+    const cell = document.createElement("td");
+    cell.colSpan = 16;
+    cell.style.cssText =
+        "text-align:center;padding:8px;cursor:pointer;color:#2196f3;" +
+        "font-weight:bold;background:#f0f8ff;";
+    cell.textContent = "⬇ Load more results…";
+    row.appendChild(cell);
+    medicineTableBody.appendChild(row);
+}
 
-document.getElementById("medicineTable").innerHTML
-= rows;
+async function loadMedicines(page = 0){
+    if(medicineListState.debounceTimer){
+        clearTimeout(medicineListState.debounceTimer);
+        medicineListState.debounceTimer = null;
+    }
+    if(medicineListState.abortController){
+        medicineListState.abortController.abort();
+    }
 
-});
+    const controller = new AbortController();
+    const requestId = ++medicineListState.requestId;
+    medicineListState.abortController = controller;
+    const query = document.getElementById("searchMedicine").value.trim();
+    medicineListState.query = query;
 
+    const url =
+        `/api/medicines/search?q=${encodeURIComponent(query)}` +
+        `&page=${page}&size=${MEDICINE_PAGE_SIZE}`;
+    medicineListState.loading = true;
+    if(page === 0){
+        showMedicineListMessage(query ? "Searching medicines..." : "Loading medicines...");
+    }else{
+        const loadMoreRow =
+            medicineTableBody.querySelector(".medicine-load-more-row");
+        if(loadMoreRow){
+            loadMoreRow.remove();
+        }
+        medicineListHint.textContent = "Loading more medicines...";
+    }
+
+    try{
+        const response = await fetch(url, { signal: controller.signal });
+        if(!response.ok){
+            throw new Error("Medicine list request failed");
+        }
+        const data = await response.json();
+        if(requestId !== medicineListState.requestId){
+            return;
+        }
+
+        if(!Array.isArray(data.content)){
+            throw new Error("Invalid medicine search response");
+        }
+        const medicines = data.content;
+        medicineListState.page =
+            Number.isInteger(data.number) ? data.number : page;
+        medicineListState.totalPages =
+            Number.isInteger(data.totalPages) ? data.totalPages : 0;
+
+        renderMedicineRows(medicines, query, page > 0);
+        medicineListState.loadedCount = page > 0
+            ? medicineListState.loadedCount + medicines.length
+            : medicines.length;
+        medicineListState.loading = false;
+        renderMedicineLoadMore();
+    }catch(error){
+        if(error.name === "AbortError" ||
+           requestId !== medicineListState.requestId){
+            return;
+        }
+        medicineListState.loading = false;
+        console.error("Medicine list error:", error);
+        if(page === 0){
+            showMedicineListMessage(
+                query
+                    ? "Medicine search failed. Please try again."
+                    : "Could not load medicines. Please try again."
+            );
+        }else{
+            const row = document.createElement("tr");
+            row.className = "medicine-status-message";
+            const cell = document.createElement("td");
+            cell.colSpan = 16;
+            cell.textContent = "Could not load more medicines. Please try again.";
+            row.appendChild(cell);
+            medicineTableBody.appendChild(row);
+            renderMedicineLoadMore();
+        }
+    }
 }
 function saveMedicine(){
 
@@ -1113,31 +1245,30 @@ function closePage(){
 
 }
 function searchMedicine(){
+    if(medicineListState.debounceTimer){
+        clearTimeout(medicineListState.debounceTimer);
+    }
+    if(medicineListState.abortController){
+        medicineListState.abortController.abort();
+    }
+    medicineListState.requestId++;
+    medicineListState.loading = false;
 
-    let value = document
-        .getElementById("searchMedicine")
-        .value
-        .toLowerCase();
+    const query = document.getElementById("searchMedicine").value.trim();
+    medicineListState.query = query;
+    medicineListState.page = 0;
+    medicineListState.totalPages = 0;
 
-    let rows = document.querySelectorAll("#medicineTable tr");
+    if(!query){
+        loadMedicines();
+        return;
+    }
 
-    rows.forEach(row => {
-
-        let medicineName =
-            row.cells[1].innerText.toLowerCase();
-
-        if(medicineName.includes(value)){
-
-            row.style.display = "";
-
-        }else{
-
-             row.style.display = "none";
-
-        }
-
-    });
-
+    showMedicineListMessage("Searching medicines...");
+    medicineListState.debounceTimer = setTimeout(function(){
+        medicineListState.debounceTimer = null;
+        loadMedicines(0);
+    }, 250);
 }
 window.onload = function(){
 

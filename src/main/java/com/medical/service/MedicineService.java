@@ -76,7 +76,7 @@ public class MedicineService {
         String normalizedQuery = query == null ? "" : query.trim();
 
         if (normalizedQuery.isEmpty()) {
-            return Page.empty(pageRequest);
+            return medicineRepository.findAll(pageRequest);
         }
 
         return medicineRepository.searchMedicines(

@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html>
 <head>
+<link rel="stylesheet" href="/keyboard-accessibility.css?v=1">
+<script src="/keyboard-accessibility.js?v=1" defer></script>
+<link rel="stylesheet" href="/page-controls.css?v=8">
 <link rel="stylesheet" href="/table-scroll.css">
 <link rel="stylesheet" href="/common-loader.css?v=3">
 <script src="/table-scroll.js" defer></script>
@@ -164,6 +167,12 @@ box-shadow:0 2px 10px rgba(0,0,0,.2);
 .help-dropdown:hover .help-menu{
     display:block;
 }
+.help-dropdown:focus-within .help-menu{
+    display:block;
+}
+.help-menu.show{
+    display:block;
+}
 /* MENU */
 
 .menu{
@@ -183,6 +192,11 @@ position:relative;
     font-size:20px;
     font-weight:520;
     padding:12px 25px;
+    border:0;
+    background:transparent;
+    color:inherit;
+    font-family:inherit;
+    cursor:pointer;
 }
 
 .dropdown-content{
@@ -206,6 +220,10 @@ background:#f5f5f5;
 }
 
 .dropdown:hover .dropdown-content{
+display:block;
+}
+.dropdown:focus-within .dropdown-content,
+.dropdown-content.show{
 display:block;
 }
 
@@ -486,11 +504,11 @@ transform:translateX(-100%);
 <span>Medical Billing System</span>
 <div class="help-dropdown">
 
-<button class="help-btn">
+<button class="help-btn" id="helpButton" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="helpMenu">
 ❓ Help
 </button>
 
-<div class="help-menu">
+<div class="help-menu" id="helpMenu">
 
 <a href="#"
 onclick="openPage('medicine.html');return false;">
@@ -555,10 +573,10 @@ target="_blank">
 
 
 <div class="dropdown" >
-<span class="dropbtn" id="transactionBtn"
-      tabindex="1">
+<button type="button" class="dropbtn" id="transactionBtn"
+      aria-haspopup="true" aria-expanded="false" aria-controls="transactionMenu">
 Transactions ▼
-</span>
+</button>
 
 <div id="transactionMenu"
 class="dropdown-content">
@@ -601,10 +619,10 @@ Expiry / Breakage
 </div>
 </div>
 <div class="dropdown">
-<span id="masterBtn"
- class="dropbtn" tabindex="2">
+<button type="button" id="masterBtn"
+ class="dropbtn" aria-haspopup="true" aria-expanded="false" aria-controls="masterMenu">
 Masters ▼
-</span>
+</button>
 
 <div  id="masterMenu"
 class="dropdown-content">
@@ -646,9 +664,9 @@ Supplier Payment Entry
 </div>
 </div>
 <div class="dropdown" >
-<span id="reportBtn" class="dropbtn" tabindex="3">
+<button type="button" id="reportBtn" class="dropbtn" aria-haspopup="true" aria-expanded="false" aria-controls="reportMenu">
 Reports ▼
-</span>
+</button>
 
 <div id="reportMenu"
 class="dropdown-content">
@@ -687,9 +705,9 @@ Outstanding Supplier Balance
 </div>
 
 <div  class="dropdown" >
-<span id="utilitiesBtn" class="dropbtn" tabindex="4">
+<button type="button" id="utilitiesBtn" class="dropbtn" aria-haspopup="true" aria-expanded="false" aria-controls="utilitiesMenu">
 Utilities ▼
-</span>
+</button>
 
 <div id="utilitiesMenu"
 class="dropdown-content">
@@ -780,7 +798,7 @@ Wholesaler / Company
     </div>
     <div id="lowStockAlertsState" class="dashboard-state" role="status" aria-live="polite"></div>
 
-    <div class="marquee"  onclick="showLowStockMedicines()">
+    <div class="marquee" role="button" tabindex="0" aria-label="Show low stock medicines" onclick="showLowStockMedicines(this)">
 
         <div id="lowStockBanner"
              class="marquee-content">
@@ -792,7 +810,7 @@ Wholesaler / Company
 
 <div class="alert-box">
 
-    <div class="alert-title" onclick="showExpiringMedicines()">
+    <div class="alert-title" role="button" tabindex="0" aria-label="Show expiring medicines" onclick="showExpiringMedicines(this)">
         🟠 Expiring Medicines
     </div>
     <div id="expiringAlertsState" class="dashboard-state" role="status" aria-live="polite"></div>
@@ -874,7 +892,7 @@ Wholesaler / Company
 
 <br>
 
-<button id="pbtn"  class="btn" tabindex="5"
+<button id="pbtn" class="btn"
 onclick="openPage('purchase-list.html');return false;">
 View Full Purchase History
 </button>
@@ -904,18 +922,18 @@ View Full Purchase History
 </table>
 <br>
 
-<button id="bbtn" class="btn" tabindex="6"
+<button id="bbtn" class="btn"
 onclick="openPage('bill-history.html');return false;">
 View Full Bill History
 </button>
 </div>
 
-<div id="medicineModal" class="medicine-modal">
+<div id="medicineModal" class="medicine-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
 
     <div class="medicine-modal-content">
 <button class="close-btn"
                     onclick="closeMedicineModal()">
-                ✖
+                ✖ Close
             </button>
         
         <h3 id="modalTitle"></h3>
@@ -1257,7 +1275,10 @@ window.addEventListener("pageshow", function(event){
     }
 });
 
-function showLowStockMedicines(){
+let medicineModalReturnFocus = null;
+
+function showLowStockMedicines(trigger){
+	medicineModalReturnFocus = trigger || document.activeElement;
 
 	document.getElementById("modalTitle").innerText =
 	"Low Stock Medicines";
@@ -1281,8 +1302,11 @@ function showLowStockMedicines(){
 	document.getElementById("medicineModal").style.display =
 	"block";
 	document.getElementById("medicineModal").style.display = "flex";
+	document.getElementById("medicineModal").setAttribute("aria-hidden", "false");
+	document.querySelector("#medicineModal .close-btn").focus();
 	}
-function showExpiringMedicines(){
+function showExpiringMedicines(trigger){
+	medicineModalReturnFocus = trigger || document.activeElement;
 
 	document.getElementById("modalTitle").innerText =
 	"Expiring Medicines";
@@ -1306,6 +1330,8 @@ function showExpiringMedicines(){
 	document.getElementById("medicineModal").style.display =
 	"block";
 	document.getElementById("medicineModal").style.display = "flex";
+	document.getElementById("medicineModal").setAttribute("aria-hidden", "false");
+	document.querySelector("#medicineModal .close-btn").focus();
 	}
 
 function closeAlertModal(){
@@ -1334,6 +1360,10 @@ function closeModal(){
 
     	document.getElementById("medicineModal").style.display =
     	"none";
+	document.getElementById("medicineModal").setAttribute("aria-hidden", "true");
+	if(medicineModalReturnFocus && document.contains(medicineModalReturnFocus)){
+		medicineModalReturnFocus.focus();
+	}
     	}
 function showHelp(){
 
@@ -1367,21 +1397,26 @@ const menus = [
     }
 ];
 
-const focusOrder = [
-    document.getElementById("transactionBtn"),
-    document.getElementById("masterBtn"),
-    document.getElementById("reportBtn"),
-    document.getElementById("utilitiesBtn"),
-    document.getElementById("pbtn"),
-    document.getElementById("bbtn")
-];
+const helpDropdown = document.querySelector(".help-dropdown");
+const helpButton = document.getElementById("helpButton");
+const helpMenu = document.getElementById("helpMenu");
+function updateHelpMenuState(){
+    const isOpen = helpMenu.matches(":hover") || helpDropdown.contains(document.activeElement);
+    helpButton.setAttribute("aria-expanded", String(isOpen));
+}
+helpDropdown.addEventListener("focusin", updateHelpMenuState);
+helpDropdown.addEventListener("focusout", function(event){
+    if(!helpDropdown.contains(event.relatedTarget)) updateHelpMenuState();
+});
+helpDropdown.addEventListener("mouseenter", updateHelpMenuState);
+helpDropdown.addEventListener("mouseleave", updateHelpMenuState);
 
 function closeMenus(){
-
-	document.querySelectorAll(".dropdown-content")
-	.forEach(menu=>menu.classList.remove("show"));
-
-	}
+	menus.forEach(function(entry){
+		entry.menu.classList.remove("show");
+		entry.button.setAttribute("aria-expanded", "false");
+	});
+}
 menus.forEach((m,index)=>{
 
     const btn=m.button;
@@ -1390,65 +1425,41 @@ menus.forEach((m,index)=>{
 
     let current=0;
 
+    function openMenu(focusFirstItem){
+        closeMenus();
+        menu.classList.add("show");
+        btn.setAttribute("aria-expanded", "true");
+        current=0;
+        if(focusFirstItem && items.length) items[current].focus();
+    }
+
+    btn.addEventListener("click",function(){
+        if(menu.classList.contains("show")){
+            closeMenus();
+        }else{
+            openMenu(false);
+        }
+    });
+
     btn.addEventListener("keydown",function(e){
-
-        // TAB
-        if(e.key==="Tab"){
-
+        if(e.key==="Escape" && menu.classList.contains("show")){
             e.preventDefault();
-
             closeMenus();
-
-            let i=focusOrder.indexOf(btn);
-
-            if(e.shiftKey){
-
-                i=(i-1+focusOrder.length)%focusOrder.length;
-
-            }else{
-
-                i=(i+1)%focusOrder.length;
-
-            }
-
-            focusOrder[i].focus();
-
+            btn.focus();
         }
-
-        // RIGHT
         if(e.key==="ArrowRight"){
-
             e.preventDefault();
-
             closeMenus();
-
             menus[(index+1)%menus.length].button.focus();
-
         }
-
-        // LEFT
         if(e.key==="ArrowLeft"){
-
             e.preventDefault();
-
             closeMenus();
-
             menus[(index-1+menus.length)%menus.length].button.focus();
-
         }
-
-        // OPEN
-        if(e.key==="Enter"){
-
+        if(e.key==="ArrowDown"){
             e.preventDefault();
-
-            closeMenus();
-
-            menu.classList.add("show");
-            current=0;
-
-            items[current].focus();
-
+            openMenu(true);
         }
 
     });
@@ -1477,6 +1488,18 @@ menus.forEach((m,index)=>{
 
             }
 
+            if(e.key==="Home"){
+                e.preventDefault();
+                current=0;
+                items[current].focus();
+            }
+
+            if(e.key==="End"){
+                e.preventDefault();
+                current=items.length-1;
+                items[current].focus();
+            }
+
             if(e.key==="Enter"){
 
                 e.preventDefault();
@@ -1486,65 +1509,26 @@ menus.forEach((m,index)=>{
             }
 
             if(e.key==="Escape"){
-
                 e.preventDefault();
-
-                menu.classList.remove("show");
-
-                button.focus();
-
+                closeMenus();
+                btn.focus();
             }
 
         });
 
     });
 
-});
-
-// Purchase History
-document.getElementById("pbtn").addEventListener("keydown",function(e){
-
-    if(e.key==="Tab"){
-
-        e.preventDefault();
-
-        if(e.shiftKey){
-
-            document.getElementById("utilitiesBtn").focus();
-
-        }else{
-
-            document.getElementById("bbtn").focus();
-
-        }
-
-    }
+    btn.closest(".dropdown").addEventListener("focusout",function(e){
+        if(!e.currentTarget.contains(e.relatedTarget)) closeMenus();
+    });
 
 });
-
-// Bill History
-document.getElementById("bbtn").addEventListener("keydown",function(e){
-
-    if(e.key==="Tab"){
-
-        e.preventDefault();
-
-        if(e.shiftKey){
-
-            document.getElementById("pbtn").focus();
-
-        }else{
-
-            document.getElementById("transactionBtn").focus();
-
-        }
-
-    }
-
+document.addEventListener("click",function(event){
+    if(!event.target.closest(".dropdown")) closeMenus();
 });
 document.addEventListener("keydown", function(e){
 
-    if(e.key === "Enter"){
+    if(e.key === "Escape"){
 
         let modal = document.getElementById("medicineModal");
 

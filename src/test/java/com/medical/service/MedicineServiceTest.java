@@ -41,10 +41,16 @@ class MedicineServiceTest {
     }
 
     @Test
-    void skipsRepositorySearchForBlankQuery() {
+    void returnsPaginatedAllMedicinesForBlankQuery() {
+        when(medicineRepository.findAll(any(Pageable.class)))
+                .thenReturn(Page.empty());
+
         Page<Medicine> result = medicineService.searchMedicines("  ", 0, 20);
 
         assertEquals(0, result.getTotalElements());
+        ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
+        verify(medicineRepository).findAll(pageable.capture());
+        assertEquals(20, pageable.getValue().getPageSize());
         verify(medicineRepository, never()).searchMedicines(any(), any(Pageable.class));
     }
 }
