@@ -109,6 +109,26 @@ body {
   box-shadow: 0 0 0 3px rgba(26, 115, 232, .12);
 }
 
+/* Invalid fields show the message below them without a red input outline. */
+.signup-input-group input.input-invalid:not(:focus),
+.signup-input-group input[aria-invalid="true"]:not(:focus) {
+  border-color: #dadce0 !important;
+  box-shadow: none !important;
+}
+
+.signup-input-group input.input-invalid:focus,
+.signup-input-group input[aria-invalid="true"]:focus {
+  border-color: #1a73e8 !important;
+  box-shadow: 0 0 0 3px rgba(26, 115, 232, .12) !important;
+}
+
+.field-validation-message {
+  margin: 8px 0 0;
+  color: #d93025;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
 .agents-header {
   display: flex;
   align-items: center;

@@ -25,30 +25,35 @@
       <p>Create your account and select the agents you want to access.</p>
     </header>
 
-    <form id="signupForm">
+    <form id="signupForm" novalidate>
       <div class="signup-input-group">
         <label for="fullName">Full Name</label>
-        <input id="fullName" name="fullName" type="text" placeholder="Enter your name" autocomplete="name" required>
+        <input id="fullName" name="fullName" type="text" placeholder="Enter your full name" autocomplete="name" maxlength="80" pattern="[A-Za-z]+(?: [A-Za-z]+)+" title="Please enter your first and last name using only letters and spaces." aria-describedby="fullNameMessage" required>
+        <p id="fullNameMessage" class="field-validation-message" aria-live="polite" hidden></p>
       </div>
 
       <div class="signup-input-group">
         <label for="username">Username</label>
-        <input id="username" name="username" type="text" placeholder="Enter your username" autocomplete="username" required>
+        <p id="usernameMessage" class="field-validation-message" aria-live="polite" hidden></p>
+        <input id="username" name="username" type="text" placeholder="Enter your username" autocomplete="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9._-]{3,30}" title="Use 3–30 letters, numbers, periods, underscores, or hyphens." required>
       </div>
 
       <div class="signup-input-group">
         <label for="email">Email</label>
-        <input id="email" name="email" type="email" placeholder="Enter your email" autocomplete="email" required>
+        <input id="email" name="email" type="email" placeholder="Enter your email" autocomplete="email" maxlength="254" title="Enter a valid email address with no spaces and a valid domain." aria-describedby="emailMessage" required>
+        <p id="emailMessage" class="field-validation-message" aria-live="polite" hidden></p>
       </div>
 
       <div class="signup-input-group">
         <label for="mobileNumber">Mobile Number</label>
-        <input id="mobileNumber" name="mobileNumber" type="tel" placeholder="Enter your mobile number" autocomplete="tel" required>
+        <input id="mobileNumber" name="mobileNumber" type="tel" placeholder="Enter mobile number" autocomplete="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" title="Must contain exactly 10 digits." aria-describedby="mobileNumberMessage" required>
+        <p id="mobileNumberMessage" class="field-validation-message" aria-live="polite" hidden></p>
       </div>
 
       <div class="signup-input-group">
         <label for="password">Password</label>
-        <input id="password" name="password" type="password" placeholder="Enter password" autocomplete="new-password" required>
+        <input id="password" name="password" type="password" placeholder="Enter password" autocomplete="new-password" minlength="8" aria-describedby="passwordMessage" required>
+        <p id="passwordMessage" class="field-validation-message" aria-live="polite" hidden></p>
       </div>
 
       <div class="agents-header">
@@ -147,6 +152,76 @@ const selectAllButton = document.getElementById("selectAllAgents");
 const selectedInfo = document.getElementById("selectedInfo");
 const formMessage = document.getElementById("formMessage");
 const signupButton = document.getElementById("signupButton");
+const emailInput = document.getElementById("email");
+const requiredFields = Array.from(signupForm.querySelectorAll(".signup-input-group input[required]"));
+const validationTouched = new WeakSet();
+const fieldMessages = {
+  fullName: document.getElementById("fullNameMessage"),
+  username: document.getElementById("usernameMessage"),
+  email: document.getElementById("emailMessage"),
+  mobileNumber: document.getElementById("mobileNumberMessage"),
+  password: document.getElementById("passwordMessage")
+};
+document.getElementById("username").after(fieldMessages.username);
+let submitAttempted = false;
+
+function getFieldError(field) {
+  const value = field.value.trim();
+  if (!value) return "This field is required.";
+
+  switch (field.name) {
+    case "fullName":
+      return /^[A-Za-z]+(?: [A-Za-z]+)+$/.test(value)
+        ? ""
+        : "Please enter a valid full name with at least a first and last name, using only letters and spaces.";
+    case "username":
+      return /^[A-Za-z0-9._-]{3,30}$/.test(value)
+        ? ""
+        : "Username must be 3–30 characters using letters, numbers, periods, underscores, or hyphens.";
+    case "email":
+      return value.length <= 254 && !/\s/.test(value)
+        && /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/.test(value)
+        ? ""
+        : "Enter a valid email address with no spaces and a valid domain (maximum 254 characters).";
+    case "mobileNumber":
+      if (!/^[6-9]/.test(value)) return "Please enter a valid mobile number.";
+      return /^[6-9][0-9]{9}$/.test(value) ? "" : "Must contain exactly 10 digits.";
+    case "password":
+      return field.value.length >= 8 ? "" : "Password must be at least 8 characters long.";
+    default:
+      return "";
+  }
+}
+
+function validateField(field) {
+  if (field.name === "email") field.value = field.value.trim();
+  if (field.name === "mobileNumber") field.value = field.value.replace(/\D/g, "").slice(0, 10);
+
+  const message = getFieldError(field);
+  const messageElement = fieldMessages[field.name];
+  if (messageElement) {
+    messageElement.textContent = message;
+    messageElement.hidden = !message;
+  }
+  field.classList.toggle("input-invalid", Boolean(message));
+  field.setAttribute("aria-invalid", String(Boolean(message)));
+  field.setAttribute("aria-describedby", messageElement?.id || "");
+  field.setCustomValidity(message);
+  return !message;
+}
+
+requiredFields.forEach((field) => {
+  field.setAttribute("aria-describedby", fieldMessages[field.name].id);
+  field.addEventListener("input", () => {
+    if (validationTouched.has(field) || submitAttempted) validateField(field);
+    else if (field.name === "mobileNumber") field.value = field.value.replace(/\D/g, "").slice(0, 10);
+    else if (field.name === "email") field.value = field.value.trim();
+  });
+  field.addEventListener("blur", () => {
+    validationTouched.add(field);
+    validateField(field);
+  });
+});
 
 function updateAgentSelection() {
   const selectedCount = agentCheckboxes.filter((checkbox) => checkbox.checked).length;
@@ -170,8 +245,16 @@ selectAllButton.addEventListener("click", () => {
 
 signupForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  submitAttempted = true;
+  emailInput.value = emailInput.value.trim();
   formMessage.hidden = true;
   formMessage.className = "form-message";
+
+  const invalidFields = requiredFields.filter((field) => !validateField(field));
+  if (invalidFields.length) {
+    invalidFields[0].focus();
+    return;
+  }
 
   const allowedAgents = agentCheckboxes
     .filter((checkbox) => checkbox.checked)

@@ -91,9 +91,45 @@ public class AuthController {
     public ResponseEntity<?> signup(
             @RequestBody SignupRequest request) {
 
+        if (request == null
+                || isBlank(request.getFullName())
+                || isBlank(request.getUsername())
+                || isBlank(request.getEmail())
+                || isBlank(request.getMobileNumber())
+                || isBlank(request.getPassword())) {
+            return ResponseEntity
+                    .badRequest()
+                    .body("Please fill in all required fields.");
+        }
+
+        String fullName = request.getFullName().trim();
+        String username = request.getUsername().trim();
+        String email = request.getEmail().trim();
+        String mobileNumber = request.getMobileNumber().trim();
+
+        if (!fullName.matches("[A-Za-z]+(?: [A-Za-z]+)+")) {
+            return ResponseEntity.badRequest().body("Please enter a valid full name with at least a first and last name, using only letters and spaces.");
+        }
+        if (!username.matches("[A-Za-z0-9._-]{3,30}")) {
+            return ResponseEntity.badRequest().body("Username must be 3–30 characters and contain only letters, numbers, periods, underscores, or hyphens.");
+        }
+        if (email.length() > 254 || email.matches(".*\\s.*")
+                || !email.matches("^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$")) {
+            return ResponseEntity.badRequest().body("Enter a valid email address.");
+        }
+        if (!mobileNumber.isEmpty() && !mobileNumber.matches("[6-9].*")) {
+            return ResponseEntity.badRequest().body("Please enter a valid mobile number.");
+        }
+        if (!mobileNumber.matches("[6-9][0-9]{9}")) {
+            return ResponseEntity.badRequest().body("Must contain exactly 10 digits.");
+        }
+        if (request.getPassword().length() < 8) {
+            return ResponseEntity.badRequest().body("Password must be at least 8 characters long.");
+        }
+
         // Username already exists
         if (userRepository.existsByUsername(
-                request.getUsername())) {
+                username)) {
 
             return ResponseEntity
                     .badRequest()
@@ -111,10 +147,10 @@ public class AuthController {
 
         User user = new User();
 
-        user.setFullName(request.getFullName());
-        user.setUsername(request.getUsername());
-        user.setEmail(request.getEmail());
-        user.setMobileNumber(request.getMobileNumber());
+        user.setFullName(fullName);
+        user.setUsername(username);
+        user.setEmail(email);
+        user.setMobileNumber(mobileNumber);
         user.setPassword(authService.encodePassword(request.getPassword()));
 
         // Save selected agents as comma-separated string
@@ -125,6 +161,10 @@ public class AuthController {
         userRepository.save(user);
 
         return ResponseEntity.ok("SIGNUP_SUCCESS");
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
    
 }

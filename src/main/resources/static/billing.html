@@ -1697,15 +1697,16 @@ billItems.forEach((item,index)=>{
 			return;
 		}
 
-		if(event.key === "Enter"
-				&& rowDropdown.style.display !== "none"
-				&& options[activeIndex]){
+		if(event.key === "Enter"){
 			event.preventDefault();
+			if(rowDropdown.style.display !== "none" && options.length){
+				const selectedOption = options[activeIndex] || options[0];
 				selectMedicineForBillRow(
 					index,
-					options[activeIndex].dataset.medicineId,
+					selectedOption.dataset.medicineId,
 					true
 				);
+			}
 			return;
 		}
 
